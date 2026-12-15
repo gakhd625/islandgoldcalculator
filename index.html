@@ -41,10 +41,38 @@
         font-size: 18px;
       }
 
+      .business-switch {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .business-switch button {
+        padding: 9px 12px;
+        border: 1px solid #506078;
+        border-radius: 7px;
+        background: transparent;
+        color: #fff;
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .business-switch button:hover,
+      .business-switch button:focus-visible,
+      .business-switch button[aria-pressed="true"] {
+        border-color: #f5ce53;
+        color: #f5ce53;
+      }
+
       nav {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
+      }
+
+      nav[hidden] {
+        display: none;
       }
 
       nav a {
@@ -102,12 +130,15 @@
   <body>
     <header>
       <h1>Gold Calculator Hub</h1>
-      <nav aria-label="Calculator pages">
+      <div class="business-switch" role="group" aria-label="Select business">
+        <button type="button" data-business="island-gold" aria-pressed="true">Island Gold</button>
+        <button type="button" data-business="tomi-fuku" aria-pressed="false">Tomi-Fuku</button>
+      </div>
+      <nav id="island-navigation" aria-label="Island Gold calculator pages">
         <a href="Island-Gold-2-digit-Price-Calculator.html" target="calculator" aria-current="page">2-Digit Price</a>
         <a href="Island-Gold-3-Digit-Price-Calculator.html" target="calculator">3-Digit Price</a>
         <a href="Daily-Cash-Calculator.html" target="calculator">Daily Cash</a>
         <a href="Gold-Buying-Profit-Calculator.html" target="calculator">Buying Profit</a>
-        <a href="tomifuku/index.html" target="calculator">Tomi-Fuku Toolkit</a>
       </nav>
     </header>
     <main>
@@ -118,12 +149,33 @@
       ></iframe>
     </main>
     <script>
-      const links = document.querySelectorAll("nav a");
+      const islandNavigation = document.querySelector("#island-navigation");
+      const links = islandNavigation.querySelectorAll("a");
+      const businessButtons = document.querySelectorAll(".business-switch button");
+      const calculator = document.querySelector('iframe[name="calculator"]');
 
       links.forEach((link) => {
         link.addEventListener("click", () => {
           links.forEach((item) => item.removeAttribute("aria-current"));
           link.setAttribute("aria-current", "page");
+        });
+      });
+
+      businessButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const showingIslandGold = button.dataset.business === "island-gold";
+
+          businessButtons.forEach((item) => {
+            item.setAttribute("aria-pressed", String(item === button));
+          });
+          islandNavigation.hidden = !showingIslandGold;
+
+          if (showingIslandGold) {
+            const selectedLink = islandNavigation.querySelector('[aria-current="page"]');
+            calculator.src = selectedLink.href;
+          } else {
+            calculator.src = "tomifuku/index.html";
+          }
         });
       });
     </script>
